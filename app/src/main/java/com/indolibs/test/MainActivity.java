@@ -153,7 +153,7 @@ public class MainActivity extends AppCompatActivity {
         if (centerCrop) {
             bmp = imageSupport.resizeCenterCrop(bytes, targetW, targetH);
         } else {
-            bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+            bmp = imageSupport.resizeFitCenter(bytes, targetW, targetH);
         }
 
         if (bmp != null) {
