@@ -154,13 +154,16 @@ public class MainActivity extends AppCompatActivity {
     }
 	
 	private void renderBitmap(final byte[] bytes, final boolean centerCrop) {
-        int targetW = imgPreview.getWidth();
-        int targetH = imgPreview.getHeight();
+        int w = imgPreview.getWidth();
+		int h = imgPreview.getHeight();
 
-        if (targetW <= 0 || targetH <= 0) {
-            targetW = getResources().getDisplayMetrics().widthPixels;
-            targetH = getResources().getDisplayMetrics().heightPixels / 2;
-        }
+		if (w <= 0 || h <= 0) {
+			w = getResources().getDisplayMetrics().widthPixels;
+			h = getResources().getDisplayMetrics().heightPixels / 2;
+		}
+
+		final int targetW = w;
+		final int targetH = h;
 
         final Bitmap bmp;
         if (centerCrop) {
