@@ -1,4 +1,4 @@
-package com.indolibs.libs;
+package com.indolibs.test;
 
 import android.os.Bundle;
 import android.view.View;
