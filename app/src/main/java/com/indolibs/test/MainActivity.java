@@ -9,7 +9,6 @@ import android.widget.Toast;
 import android.graphics.BitmapFactory;
 import android.graphics.Bitmap;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import com.indolibs.libs.HttpHandler2;
@@ -20,10 +19,16 @@ import com.indolibs.libs.HttpDispatcherHelper;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class MainActivity extends AppCompatActivity {
-
+	
     private ImageView imgPreview;
     private Button btnTest;
-
+	private AndroidImageSupport imageSupport;
+	
+	// false = pencetan ke-1 (normal), true = pencetan ke-2 (center crop), lalu bergantian
+    private boolean nextIsCenterCrop = false;
+	private boolean isLoading = false;
+    private byte[] cachedImageBytes = null;
+	
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -31,11 +36,32 @@ public class MainActivity extends AppCompatActivity {
 		
         imgPreview = findViewById(R.id.imgPreview);
         btnTest = findViewById(R.id.btnTest);
+		imageSupport = new AndroidImageSupport(getCacheDir());
 
         btnTest.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 try {
+					
+					if (isLoading) {
+                        Toast.makeText(
+                                MainActivity.this,
+                                "Sedang memuat gambar...",
+                                Toast.LENGTH_SHORT
+                        ).show();
+                        return;
+                    }
+					
+					final boolean useCenterCrop = nextIsCenterCrop;
+					// Toggle untuk klik berikutnya
+					nextIsCenterCrop = !nextIsCenterCrop;
+
+					if (cachedImageBytes != null && cachedImageBytes.length > 0) {
+						renderBitmap(cachedImageBytes, useCenterCrop);
+						return;
+					}
+					
+					isLoading = true;
 					
 					String[] headers = new String[]{
 						"Content-Type:application/json; charset=utf-8",
@@ -65,16 +91,21 @@ public class MainActivity extends AppCompatActivity {
 						new HttpDispatcherHelper.OnItemComplete<Bitmap, byte[]>(){
 							@Override
 							public void onComplete(int index, Thread loader, Content<Bitmap> content, byte[] result){
+								isLoading = false;
 								if (result != null && result.length > 0) {
-									final Bitmap bmp = BitmapFactory.decodeByteArray(result, 0, result.length);
-                                    if (bmp != null) {
-                                        runOnUiThread(new Runnable() {
-                                            @Override
-                                            public void run() {
-                                                imgPreview.setImageBitmap(bmp);
-                                            }
-                                        });
-                                    }
+									cachedImageBytes = result;
+									renderBitmap(result, useCenterCrop);
+								} else {
+									runOnUiThread(new Runnable() {
+										@Override
+										public void run() {
+											Toast.makeText(
+													MainActivity.this,
+													"Data gambar kosong",
+													Toast.LENGTH_SHORT
+											).show();
+										}
+									});
 								}
 							}
 							
@@ -82,18 +113,22 @@ public class MainActivity extends AppCompatActivity {
 						new HttpDispatcherHelper.OnBatchComplete<Bitmap, byte[]>() {
 							@Override
 							public void onAllComplete(List<Content<Bitmap>> contents, List<byte[]> results) {
+								isLoading = false;
 								// isi logika setelah batch selesai
 							}
 						}
+					
+					
 					);
 
 
                     Toast.makeText(
-                        MainActivity.this,
-                        "Tombol ditekan, siap uji AndroidImageSupport",
-                        Toast.LENGTH_SHORT
+                            MainActivity.this,
+                            useCenterCrop ? "Mode: Center Crop" : "Mode: Normal",
+                            Toast.LENGTH_SHORT
                     ).show();
                 } catch (Exception e) {
+					isLoading = false;
                     Toast.makeText(
                         MainActivity.this,
                         "Error: " + e.getMessage(),
@@ -102,5 +137,45 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+	
+	private void renderBitmap(final byte[] bytes, final boolean centerCrop) {
+        int targetW = imgPreview.getWidth();
+        int targetH = imgPreview.getHeight();
+
+        if (targetW <= 0 || targetH <= 0) {
+            targetW = getResources().getDisplayMetrics().widthPixels;
+            targetH = getResources().getDisplayMetrics().heightPixels / 2;
+        }
+
+        final Bitmap bmp;
+        if (centerCrop) {
+            bmp = imageSupport.resizeCenterCrop(bytes, targetW, targetH);
+        } else {
+            bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+        }
+
+        if (bmp != null) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    imgPreview.setScaleType(centerCrop ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
+                    imgPreview.setImageBitmap(bmp);
+                    Toast.makeText(
+                            MainActivity.this,
+                            centerCrop ? "Ditampilkan: Center Crop" : "Ditampilkan: Normal",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                }
+            });
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        if (imageSupport != null) {
+            imageSupport.clearMemoryCache();
+        }
     }
 }
