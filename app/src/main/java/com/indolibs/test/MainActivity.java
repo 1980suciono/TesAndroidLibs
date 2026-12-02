@@ -15,6 +15,7 @@ import com.indolibs.libs.HttpHandler2;
 import com.indolibs.libs.Content;
 import com.indolibs.libs.HttpDispatcherHelper.LoaderJob;
 import com.indolibs.libs.HttpDispatcherHelper;
+import com.indolibs.libs.AndroidImageSupport;
 
 import androidx.appcompat.app.AppCompatActivity;
 
