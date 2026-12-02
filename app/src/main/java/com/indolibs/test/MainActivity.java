@@ -153,10 +153,12 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 	
-	private void renderBitmap(final byte[] bytes, final boolean centerCrop) {
+	private void renderBitmap(final byte[] imgBytes, final boolean centerCrop) {
         int w = imgPreview.getWidth();
 		int h = imgPreview.getHeight();
-
+		
+		float zoomFactor = 1.5f;
+		 
 		if (w <= 0 || h <= 0) {
 			w = getResources().getDisplayMetrics().widthPixels;
 			h = getResources().getDisplayMetrics().heightPixels / 2;
@@ -167,7 +169,8 @@ public class MainActivity extends AppCompatActivity {
 
         final Bitmap bmp;
         if (centerCrop) {
-             bmp = imageSupport.resizeImage(bytes, targetW, targetH);
+			byte[] zoomedBytes = zoomCenterBytes(imgBytes, zoomFactor);
+			bmp = imageSupport.resizeCenterCrop(zoomedBytes, targetW, targetH);
         } else {
             bmp = imageSupport.resizeImage(bytes, targetW, targetH);
         }
@@ -176,24 +179,8 @@ public class MainActivity extends AppCompatActivity {
 			runOnUiThread(new Runnable() {
 				@Override
 				public void run() {
-					if (centerCrop) {
-						float zoomFactor = 1.5f;
-						imgPreview.setScaleType(ImageView.ScaleType.MATRIX);
-						imgPreview.setImageBitmap(bmp);
-
-						android.graphics.Matrix matrix = new android.graphics.Matrix();
-						float scale = Math.max((float) targetW / bmp.getWidth(), (float) targetH / bmp.getHeight()) * zoomFactor;
-						float dx = (targetW - bmp.getWidth() * scale) * 0.5f;
-						float dy = (targetH - bmp.getHeight() * scale) * 0.5f;
-						matrix.setScale(scale, scale);
-						matrix.postTranslate(dx, dy);
-						imgPreview.setImageMatrix(matrix);
-					} else {
-						imgPreview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-						imgPreview.setImageMatrix(new android.graphics.Matrix());
-						imgPreview.setImageBitmap(bmp);
-					}
-
+					imgPreview.setScaleType(centerCrop ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
+					imgPreview.setImageBitmap(bmp);
 					Toast.makeText(
 							MainActivity.this,
 							centerCrop ? "Ditampilkan: Center Crop" : "Ditampilkan: Normal",
@@ -203,6 +190,49 @@ public class MainActivity extends AppCompatActivity {
 			});
 		}
     }
+	
+	private byte[] zoomCenterBytes(byte[] imgBytes, float zoomFactor) {
+		if (imgBytes == null || imgBytes.length == 0) {
+			return imgBytes;
+		}
+
+		float effectiveZoom = Math.max(1.0f, zoomFactor);
+		if (effectiveZoom <= 1.0f) {
+			return imgBytes;
+		}
+
+		Bitmap src = bytesToBitmap(imgBytes, 1);
+		if (src == null || src.getWidth() <= 0 || src.getHeight() <= 0) {
+			return imgBytes;
+		}
+
+		int srcW = src.getWidth();
+		int srcH = src.getHeight();
+
+		int cropW = Math.max(1, Math.round(srcW / effectiveZoom));
+		int cropH = Math.max(1, Math.round(srcH / effectiveZoom));
+		int left = Math.max(0, (srcW - cropW) / 2);
+		int top = Math.max(0, (srcH - cropH) / 2);
+
+		if (left + cropW > srcW) {
+			cropW = srcW - left;
+		}
+		if (top + cropH > srcH) {
+			cropH = srcH - top;
+		}
+
+		Bitmap cropped = Bitmap.createBitmap(src, left, top, cropW, cropH);
+		if (cropped != src) {
+			src.recycle();
+		}
+
+		byte[] resultBytes = bitmapToByte(cropped);
+		if (cropped != null && !cropped.isRecycled()) {
+			cropped.recycle();
+		}
+
+		return (resultBytes != null && resultBytes.length > 0) ? resultBytes : imgBytes;
+	}
 
     @Override
     protected void onDestroy() {
