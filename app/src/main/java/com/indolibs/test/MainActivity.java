@@ -79,18 +79,14 @@ public class MainActivity extends AppCompatActivity {
 							}
 							
 						},
-						new HttpDispatcherHelper.OnBatchComplete<Bitmap, byte[]>(){
+						new HttpDispatcherHelper.OnBatchComplete<Bitmap, byte[]>() {
 							@Override
-							public void onAllComplete(List<Content<T>> contents, List<R> results){
-								
+							public void onAllComplete(List<Content<Bitmap>> contents, List<byte[]> results) {
+								// isi logika setelah batch selesai
 							}
-							
 						}
 					);
-					
-                    // Panggil class/method dari AndroidImageSupport di sini
-                    // Contoh:
-                    // AndroidImageSupport.loadSample(imgPreview);
+
 
                     Toast.makeText(
                         MainActivity.this,
