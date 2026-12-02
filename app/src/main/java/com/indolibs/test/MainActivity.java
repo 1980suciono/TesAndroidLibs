@@ -153,7 +153,7 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 	
-	private void renderBitmap(final byte[] imgBytes, final boolean centerCrop) {
+	private void renderBitmap(final byte[] bytes, final boolean centerCrop) {
         int w = imgPreview.getWidth();
 		int h = imgPreview.getHeight();
 		
@@ -169,7 +169,7 @@ public class MainActivity extends AppCompatActivity {
 
         final Bitmap bmp;
         if (centerCrop) {
-			byte[] zoomedBytes = zoomCenterBytes(imgBytes, zoomFactor);
+			byte[] zoomedBytes = zoomCenterBytes(bytes, zoomFactor);
 			bmp = imageSupport.resizeCenterCrop(zoomedBytes, targetW, targetH);
         } else {
             bmp = imageSupport.resizeImage(bytes, targetW, targetH);
