@@ -173,19 +173,35 @@ public class MainActivity extends AppCompatActivity {
         }
 
         if (bmp != null) {
-            runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    imgPreview.setScaleType(centerCrop ? ImageView.ScaleType.CENTER_CROP : ImageView.ScaleType.FIT_CENTER);
-                    imgPreview.setImageBitmap(bmp);
-                    Toast.makeText(
-                            MainActivity.this,
-                            centerCrop ? "Ditampilkan: Center Crop" : "Ditampilkan: Normal",
-                            Toast.LENGTH_SHORT
-                    ).show();
-                }
-            });
-        }
+			runOnUiThread(new Runnable() {
+				@Override
+				public void run() {
+					if (centerCrop) {
+						float zoomFactor = 1.5f;
+						imgPreview.setScaleType(ImageView.ScaleType.MATRIX);
+						imgPreview.setImageBitmap(bmp);
+
+						android.graphics.Matrix matrix = new android.graphics.Matrix();
+						float scale = Math.max((float) viewW / bmp.getWidth(), (float) viewH / bmp.getHeight()) * zoomFactor;
+						float dx = (viewW - bmp.getWidth() * scale) * 0.5f;
+						float dy = (viewH - bmp.getHeight() * scale) * 0.5f;
+						matrix.setScale(scale, scale);
+						matrix.postTranslate(dx, dy);
+						imgPreview.setImageMatrix(matrix);
+					} else {
+						imgPreview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+						imgPreview.setImageMatrix(new android.graphics.Matrix());
+						imgPreview.setImageBitmap(bmp);
+					}
+
+					Toast.makeText(
+							MainActivity.this,
+							centerCrop ? "Ditampilkan: Center Crop" : "Ditampilkan: Normal",
+							Toast.LENGTH_SHORT
+					).show();
+				}
+			});
+		}
     }
 
     @Override
