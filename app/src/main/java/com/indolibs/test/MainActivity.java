@@ -164,7 +164,10 @@ public class MainActivity extends AppCompatActivity {
 
         final Bitmap bmp;
         if (centerCrop) {
-            bmp = imageSupport.resizeCenterCrop(bytes, targetW, targetH);
+            float zoomFactor = 1.5f; // ubah nilai ini (misal 1.3f - 2.0f) untuk mengatur tingkat zoom
+			int cropReqW = Math.max(1, Math.round(targetW / zoomFactor));
+			int cropReqH = Math.max(1, Math.round(targetH / zoomFactor));
+			bmp = imageSupport.resizeCenterCrop(bytes, cropReqW, cropReqH);
         } else {
             bmp = imageSupport.resizeImage(bytes, targetW, targetH);
         }
