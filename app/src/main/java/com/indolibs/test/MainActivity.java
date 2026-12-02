@@ -5,6 +5,7 @@ import android.view.View;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.Toast;
+import android.widget.LinearLayout;
 
 import android.graphics.BitmapFactory;
 import android.graphics.Bitmap;
@@ -36,6 +37,18 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 		
         imgPreview = findViewById(R.id.imgPreview);
+		imgPreview.post(new Runnable() {
+			@Override
+			public void run() {
+				int width = imgPreview.getWidth();
+				if (width > 0) {
+					LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) imgPreview.getLayoutParams();
+					params.width = width;
+					params.height = width;
+					imgPreview.setLayoutParams(params);
+				}
+			}
+		});
         btnTest = findViewById(R.id.btnTest);
 		imageSupport = new AndroidImageSupport(getCacheDir());
 
