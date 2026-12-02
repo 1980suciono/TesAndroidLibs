@@ -226,7 +226,7 @@ public class MainActivity extends AppCompatActivity {
 			src.recycle();
 		}
 
-		byte[] resultBytes = imageSupport.bitmapToByte(cropped);
+		byte[] resultBytes = imageSupport.bitmapToBytes(cropped);
 		if (cropped != null && !cropped.isRecycled()) {
 			cropped.recycle();
 		}
