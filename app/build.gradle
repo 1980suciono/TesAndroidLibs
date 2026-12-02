@@ -1,0 +1,36 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.indolibs.libs'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.indolibs.libs"
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+
+dependencies {
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.github.1980suciono:AndroidImageSupport:1.0.1'
+	implementation 'com.github.1980suciono:CacheManager2:1.0.4'
+	implementation 'com.github.1980suciono:HttpDispatcherHelper:1.0.0'
+	implementation 'com.github.1980suciono:HttpHandler2:1.0.7'
+	implementation 'com.github.1980suciono:JobDispatcher:1.0.2'
+}
