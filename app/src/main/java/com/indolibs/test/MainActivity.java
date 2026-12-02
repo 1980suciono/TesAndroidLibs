@@ -169,7 +169,7 @@ public class MainActivity extends AppCompatActivity {
 
         final Bitmap bmp;
         if (centerCrop) {
-			byte[] zoomedBytes = zoomCenterBytes(bytes, zoomFactor);
+			byte[] zoomedBytes = imageSupport.zoomCenter(bytes, zoomFactor);
 			bmp = imageSupport.resizeCenterCrop(zoomedBytes, targetW, targetH);
         } else {
             bmp = imageSupport.resizeImage(bytes, targetW, targetH);
