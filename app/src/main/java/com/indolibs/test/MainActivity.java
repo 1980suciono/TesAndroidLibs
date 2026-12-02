@@ -201,7 +201,7 @@ public class MainActivity extends AppCompatActivity {
 			return imgBytes;
 		}
 
-		Bitmap src = bytesToBitmap(imgBytes, 1);
+		Bitmap src = imageSupport.bytesToBitmap(imgBytes, 1);
 		if (src == null || src.getWidth() <= 0 || src.getHeight() <= 0) {
 			return imgBytes;
 		}
@@ -226,7 +226,7 @@ public class MainActivity extends AppCompatActivity {
 			src.recycle();
 		}
 
-		byte[] resultBytes = bitmapToByte(cropped);
+		byte[] resultBytes = imageSupport.bitmapToByte(cropped);
 		if (cropped != null && !cropped.isRecycled()) {
 			cropped.recycle();
 		}
