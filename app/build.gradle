@@ -3,7 +3,7 @@ plugins {
 }
 
 android {
-    namespace 'com.indolibs.libs'
+    namespace 'com.indolibs.test'
     compileSdk 34
 
     defaultConfig {

@@ -48,7 +48,7 @@ public class MainActivity extends AppCompatActivity {
 					HttpHandler2 handler=new HttpHandler2(content);
 					
 					HttpDispatcherHelper.LoaderJob<Bitmap, byte[]> loader=HttpDispatcherHelper.LoaderJob.<Bitmap> forBytes(
-							HttpHandler2 handler,
+							handler,
 							content,
 							"https://ithon.net/cpoint/myappdata/asset2/244511237_431023815109036_923652610012755928_n.jpg",
 							headers,
