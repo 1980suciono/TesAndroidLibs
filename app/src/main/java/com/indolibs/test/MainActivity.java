@@ -164,10 +164,7 @@ public class MainActivity extends AppCompatActivity {
 
         final Bitmap bmp;
         if (centerCrop) {
-            float zoomFactor = 1.5f; // ubah nilai ini (misal 1.3f - 2.0f) untuk mengatur tingkat zoom
-			int cropReqW = Math.max(1, Math.round(targetW / zoomFactor));
-			int cropReqH = Math.max(1, Math.round(targetH / zoomFactor));
-			bmp = imageSupport.resizeCenterCrop(bytes, cropReqW, cropReqH);
+             bmp = imageSupport.resizeImage(bytes, targetW, targetH);
         } else {
             bmp = imageSupport.resizeImage(bytes, targetW, targetH);
         }
@@ -182,9 +179,9 @@ public class MainActivity extends AppCompatActivity {
 						imgPreview.setImageBitmap(bmp);
 
 						android.graphics.Matrix matrix = new android.graphics.Matrix();
-						float scale = Math.max((float) viewW / bmp.getWidth(), (float) viewH / bmp.getHeight()) * zoomFactor;
-						float dx = (viewW - bmp.getWidth() * scale) * 0.5f;
-						float dy = (viewH - bmp.getHeight() * scale) * 0.5f;
+						float scale = Math.max((float) targetW / bmp.getWidth(), (float) targetH / bmp.getHeight()) * zoomFactor;
+						float dx = (targetW - bmp.getWidth() * scale) * 0.5f;
+						float dy = (targetH - bmp.getHeight() * scale) * 0.5f;
 						matrix.setScale(scale, scale);
 						matrix.postTranslate(dx, dy);
 						imgPreview.setImageMatrix(matrix);
